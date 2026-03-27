@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dataforest Test App</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f5f7fb;
+        --surface: #ffffff;
+        --text: #16324f;
+        --muted: #60758a;
+        --accent: #0f766e;
+        --border: #dbe4ee;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: "Segoe UI", sans-serif;
+        background:
+          radial-gradient(circle at top left, rgba(15, 118, 110, 0.18), transparent 28%),
+          linear-gradient(180deg, #eef4ff 0%, var(--bg) 100%);
+        color: var(--text);
+      }
+
+      main {
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 56px 20px 80px;
+      }
+
+      .hero {
+        margin-bottom: 32px;
+      }
+
+      h1 {
+        margin: 0 0 12px;
+        font-size: clamp(2rem, 5vw, 3.5rem);
+        line-height: 1.05;
+      }
+
+      p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 1.05rem;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 18px;
+        margin-top: 28px;
+      }
+
+      .card {
+        padding: 20px;
+        border-radius: 18px;
+        background: rgba(255, 255, 255, 0.9);
+        border: 1px solid var(--border);
+        box-shadow: 0 12px 32px rgba(22, 50, 79, 0.08);
+      }
+
+      .card h2 {
+        margin: 0 0 12px;
+        font-size: 1.1rem;
+      }
+
+      .status {
+        margin-top: 12px;
+        padding: 14px;
+        border-radius: 12px;
+        background: #f8fbff;
+        border: 1px solid var(--border);
+        white-space: pre-wrap;
+        font-family: ui-monospace, "SFMono-Regular", monospace;
+        font-size: 0.92rem;
+      }
+
+      button {
+        margin-top: 12px;
+        border: 0;
+        border-radius: 999px;
+        background: var(--accent);
+        color: white;
+        padding: 12px 18px;
+        font-size: 0.95rem;
+        cursor: pointer;
+      }
+
+      button:hover {
+        opacity: 0.92;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section class="hero">
+        <p>Terraform + EC2 + CloudFront + Docker Compose</p>
+        <h1>Simple full-stack demo application</h1>
+        <p>
+          Frontend віддається через Nginx, backend працює на Node.js, а база даних
+          піднята у PostgreSQL контейнері.
+        </p>
+      </section>
+
+      <section class="grid">
+        <article class="card">
+          <h2>Backend health</h2>
+          <p>Перевіряє, що backend API доступний.</p>
+          <button id="health-btn">Run health check</button>
+          <div class="status" id="health-status">Очікує запуску перевірки.</div>
+        </article>
+
+        <article class="card">
+          <h2>Database connection</h2>
+          <p>Перевіряє з'єднання backend з PostgreSQL.</p>
+          <button id="db-btn">Check database</button>
+          <div class="status" id="db-status">Очікує запуску перевірки.</div>
+        </article>
+      </section>
+    </main>
+
+    <script src="./app.js"></script>
+  </body>
+</html>

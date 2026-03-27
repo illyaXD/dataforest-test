@@ -1,0 +1,81 @@
+#!/bin/bash
+set -euxo pipefail
+
+exec > >(tee /var/log/user-data.log | logger -t user-data -s 2>/dev/console) 2>&1
+
+APP_DIR="${app_directory}"
+
+dnf update -y
+dnf install -y docker
+systemctl enable --now docker
+usermod -aG docker ec2-user
+
+if ! docker compose version >/dev/null 2>&1; then
+  ARCH="$(uname -m)"
+  case "$${ARCH}" in
+    x86_64)
+      COMPOSE_ARCH="x86_64"
+      ;;
+    aarch64|arm64)
+      COMPOSE_ARCH="aarch64"
+      ;;
+    *)
+      echo "Unsupported architecture for Docker Compose: $${ARCH}" >&2
+      exit 1
+      ;;
+  esac
+
+  mkdir -p /usr/local/lib/docker/cli-plugins
+  curl -fL "https://github.com/docker/compose/releases/latest/download/docker-compose-linux-$${COMPOSE_ARCH}" \
+    -o /usr/local/lib/docker/cli-plugins/docker-compose
+  chmod +x /usr/local/lib/docker/cli-plugins/docker-compose
+fi
+
+docker compose version
+
+mkdir -p "$${APP_DIR}/backend" "$${APP_DIR}/frontend" "$${APP_DIR}/nginx"
+
+cat <<'EOF' > "$${APP_DIR}/app.env"
+POSTGRES_DB=${postgres_db}
+POSTGRES_USER=${postgres_user}
+POSTGRES_PASSWORD=${postgres_password}
+EOF
+
+cat <<'EOF' > "$${APP_DIR}/docker-compose.yml"
+${docker_compose}
+EOF
+
+cat <<'EOF' > "$${APP_DIR}/nginx/default.conf"
+${nginx_default_conf}
+EOF
+
+cat <<'EOF' > "$${APP_DIR}/nginx/Dockerfile"
+${nginx_dockerfile}
+EOF
+
+cat <<'EOF' > "$${APP_DIR}/backend/Dockerfile"
+${backend_dockerfile}
+EOF
+
+cat <<'EOF' > "$${APP_DIR}/backend/package.json"
+${backend_package_json}
+EOF
+
+cat <<'EOF' > "$${APP_DIR}/backend/server.js"
+${backend_server_js}
+EOF
+
+cat <<'EOF' > "$${APP_DIR}/frontend/index.html"
+${frontend_index_html}
+EOF
+
+cat <<'EOF' > "$${APP_DIR}/frontend/app.js"
+${frontend_app_js}
+EOF
+
+chown -R ec2-user:ec2-user "$${APP_DIR}"
+
+cd "$${APP_DIR}"
+docker build -t dataforest-backend:latest ./backend
+docker build -t dataforest-nginx:latest -f ./nginx/Dockerfile .
+docker compose up -d

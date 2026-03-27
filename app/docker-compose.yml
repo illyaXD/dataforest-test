@@ -1,0 +1,42 @@
+services:
+  nginx:
+    image: dataforest-nginx:latest
+    container_name: dataforest-nginx
+    depends_on:
+      backend:
+        condition: service_started
+    ports:
+      - "80:80"
+    restart: unless-stopped
+
+  backend:
+    image: dataforest-backend:latest
+    container_name: dataforest-backend
+    env_file:
+      - ./app.env
+    environment:
+      DB_HOST: db
+      DB_PORT: "5432"
+    depends_on:
+      db:
+        condition: service_healthy
+    expose:
+      - "3000"
+    restart: unless-stopped
+
+  db:
+    image: postgres:16
+    container_name: dataforest-db
+    env_file:
+      - ./app.env
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
